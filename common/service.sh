@@ -12,6 +12,9 @@ echo $(pidof AdGuardHome) >/dev/cpuset/system-background/cgroup.procs
 
 #配置本地IPV4的DNS请求转发
 iptables -w 64 -t nat -N ADGH
+#放行 root 进程的所有出站 DNS 查询，覆盖 SmartDNS 的 Bootstrap 与 DoH 连接
+iptables -w 64 -t nat -A ADGH -m owner --uid-owner 0 -j RETURN
+#保留原有的 net_raw 组放行规则
 iptables -w 64 -t nat -A ADGH -m owner --uid-owner root --gid-owner net_raw -j RETURN
 iptables -w 64 -t nat -A ADGH -p udp --dport 53 -j REDIRECT --to-ports 3927
 iptables -w 64 -t nat -A ADGH -p tcp --dport 53 -j REDIRECT --to-ports 3927
